@@ -1,19 +1,20 @@
 {
   "name": "minecraft-ai-bot",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
-  "description": "A Mineflayer Minecraft Java bot with optional OpenAI chat and basic movement commands.",
+  "description": "A Mineflayer Minecraft Java bot with an AI voice-intent gateway.",
   "main": "src/index.js",
   "scripts": {
     "start": "node src/index.js",
-    "check": "node --check src/index.js && node --check src/bot.js && node --check src/ai.js"
+    "check": "node --check src/index.js && node --check src/bot.js && node --check src/ai.js && node --check src/voice.js"
   },
   "engines": { "node": ">=20" },
   "dependencies": {
+    "dotenv": "^16.6.1",
+    "express": "^5.1.0",
+    "minecraft-data": "^3.100.0",
     "mineflayer": "^4.31.0",
     "mineflayer-pathfinder": "^2.4.5",
-    "minecraft-data": "^3.100.0",
-    "openai": "^5.12.2",
-    "dotenv": "^16.6.1"
+    "openai": "^5.12.2"
   }
 }
