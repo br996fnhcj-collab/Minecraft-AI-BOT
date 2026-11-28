@@ -1,5 +1,6 @@
 require("dotenv").config();
 const { startBot } = require("./bot");
+const { startVoiceGateway } = require("./voice");
 
 const host = process.env.MC_HOST;
 const username = process.env.MC_USERNAME;
@@ -8,12 +9,16 @@ if (!host || !username) {
   process.exit(1);
 }
 
-startBot({
+const owner = process.env.BOT_OWNER || "";
+const bot = startBot({
   host,
   port: Number(process.env.MC_PORT || 25565),
   username,
   auth: process.env.MC_AUTH || "offline",
   version: process.env.MC_VERSION || false,
-  owner: process.env.BOT_OWNER || "",
-  prefix: process.env.CHAT_PREFIX || "!"
+  owner
 });
+
+if (process.env.VOICE_GATEWAY_ENABLED !== "false") {
+  startVoiceGateway({ bot, owner });
+}
