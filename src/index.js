@@ -5,7 +5,7 @@ const { startVoiceGateway } = require("./voice");
 const host = process.env.MC_HOST;
 const username = process.env.MC_USERNAME;
 if (!host || !username) {
-  console.error("Missing MC_HOST or MC_USERNAME. Copy .env.example to .env and edit it.");
+  console.error("Missing MC_HOST or MC_USERNAME. Configure the environment variables in your hosting panel.");
   process.exit(1);
 }
 
@@ -15,6 +15,7 @@ const bot = startBot({
   port: Number(process.env.MC_PORT || 25565),
   username,
   auth: process.env.MC_AUTH || "offline",
+  authPassword: process.env.AUTH_PASSWORD || "",
   version: process.env.MC_VERSION || false,
   owner
 });
