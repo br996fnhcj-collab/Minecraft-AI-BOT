@@ -26,9 +26,10 @@ Simple Voice Chat uses a separate voice connection and its API/addon integration
 2. Download/clone this repository and run `npm install`.
 3. Copy `.env.example` to `.env`.
 4. Set `MC_HOST`, `MC_PORT`, `MC_USERNAME`, and `BOT_OWNER`.
-5. Set `OPENAI_API_KEY` and a long private `VOICE_BRIDGE_TOKEN`.
-6. Set `MC_AUTH=offline` only if the server explicitly allows offline-mode clients. Never use this to bypass online authentication.
-7. Run `npm run check`, then `npm start`.
+5. Set `AUTH_PASSWORD` to a private password used only for this bot on servers with an AuthMe-style `/register` and `/login` system. The bot tries `/register PASSWORD PASSWORD` on join; if the server says the account is already registered or asks it to log in, it sends `/login PASSWORD`. Keep this value only in your private `.env` or host secrets, never in GitHub.
+6. Set `OPENAI_API_KEY` and a long private `VOICE_BRIDGE_TOKEN`.
+7. Set `MC_AUTH=offline` only if the server explicitly allows offline-mode clients. Never use this to bypass online authentication.
+8. Run `npm run check`, then `npm start`.
 
 ## Transcript endpoint
 
