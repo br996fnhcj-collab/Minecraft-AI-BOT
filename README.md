@@ -1,55 +1,62 @@
 # Minecraft AI Bot
 
-A Minecraft Java companion bot built with Mineflayer. It can join a server, walk to its configured owner, follow the owner, stop, wander nearby, and optionally answer chat when players mention its username.
+A Minecraft Java companion bot built with Mineflayer. The current milestone adds an AI voice-intent engine and a protected HTTP endpoint that accepts speech-to-text transcripts and turns them into movement.
 
-## Requirements
+## Current capabilities
 
-- Node.js 20 or newer
-- A Minecraft Java server you are allowed to access
-- An OpenAI API key only if you want AI chat replies
+- Join a Minecraft Java server using the authentication mode permitted by that server.
+- Follow the configured owner, walk to the owner's current location, stop, or wander nearby.
+- Understand natural-language transcripts in Arabic or English using the OpenAI API.
+- Receive transcripts through a protected `POST /voice-text` endpoint.
+- No in-game text commands are required for movement.
+
+## Important voice status
+
+**The Simple Voice Chat microphone capture is not connected yet.** This repository currently contains the transcript-to-action half only:
+
+1. A separate audio bridge must receive the player's outgoing Simple Voice Chat audio.
+2. It must decode/process the audio and run speech-to-text.
+3. It must send the resulting transcript to this bot's `/voice-text` endpoint with the configured bearer token.
+
+Simple Voice Chat uses a separate voice connection and its API/addon integration is normally provided by the server-side mod/plugin. This bot cannot directly read that encrypted voice stream through Mineflayer. On a third-party server where you cannot install server plugins, a compatible client-side capture bridge is still required. Do not assume the voice feature is live until that bridge exists and is tested.
 
 ## Setup
 
-1. Clone or download this repository.
-2. Run `npm install`.
+1. Install Node.js 20 or newer.
+2. Download/clone this repository and run `npm install`.
 3. Copy `.env.example` to `.env`.
-4. Set `MC_HOST`, `MC_PORT`, and `MC_USERNAME`.
-5. Set `BOT_OWNER` to your exact in-game Minecraft username. Only this player can control movement.
-6. Set `MC_AUTH=offline` only when the server owner has explicitly configured the server to accept offline-mode clients. For an online-mode server, use a legitimate Microsoft-authenticated account and the supported Mineflayer login flow; do not try to bypass authentication.
-7. Optionally add `OPENAI_API_KEY` to enable AI chat. Keep it private in `.env`; never commit it.
-8. Run:
+4. Set `MC_HOST`, `MC_PORT`, `MC_USERNAME`, and `BOT_OWNER`.
+5. Set `OPENAI_API_KEY` and a long private `VOICE_BRIDGE_TOKEN`.
+6. Set `MC_AUTH=offline` only if the server explicitly allows offline-mode clients. Never use this to bypass online authentication.
+7. Run `npm run check`, then `npm start`.
 
-```bash
-npm install
-npm run check
-npm start
+## Transcript endpoint
+
+Send a JSON request to `POST http://HOST:8787/voice-text`:
+
+```json
+{ "text": "الحقني" }
 ```
 
-## In-game commands
+Include this HTTP header:
 
-- `!help` — list commands
-- `!come` — walk near the configured owner
-- `!follow` — follow the configured owner
-- `!stop` / `!stay` — stop moving
-- `!wander` — wander around nearby
+```
+Authorization: Bearer YOUR_VOICE_BRIDGE_TOKEN
+Content-Type: application/json
+```
 
-Movement commands are restricted to `BOT_OWNER`. AI replies are triggered by mentioning the bot username, for example: `SHM_AI_Bot, what should we build?`.
+The endpoint returns the recognized transcript, the AI-selected action, and whether the bot accepted it. Do not expose the endpoint publicly without HTTPS and a strong secret token.
 
-## Configuration
+## Supported voice intents
 
-See `.env.example` for all settings. Set `MC_VERSION` to the server's exact Minecraft Java version if automatic version detection does not work.
+- "الحقني" / "امش خلفي" -> follow
+- "تعال عندي" -> come
+- "وقف" / "انتظر" -> stop
+- "استكشف حولك" -> wander
+- Questions or ordinary conversation -> short reply in Minecraft chat
 
-## Voice chat status
-
-Simple Voice Chat is **not implemented** in this version. Mineflayer text chat does not provide microphone access. A separate compatible server-side bridge and audio pipeline are required; see [docs/voice-chat.md](docs/voice-chat.md).
+Movement is restricted to the configured owner entity. The bot does not mine, build, fight, or execute administrative commands.
 
 ## Limitations
 
-This is a starter milestone, not a fully autonomous player. It does not yet mine, build, fight, use inventory intelligently, or retain long-term memory. Server plugins, anti-bot rules, version mismatches, and network settings may prevent connection. Use only servers where you have permission.
-
-## Troubleshooting
-
-- `ECONNREFUSED`: check host, port, and whether the server is online.
-- Version error: set `MC_VERSION` to the server's exact version, or leave it blank for automatic detection.
-- Authentication failure: check the server's authentication mode. Do not attempt to bypass online authentication.
-- AI error: check that the API key is valid and that the selected model is available to your API project.
+This is not yet a complete live voice assistant. The speech-to-text provider and Simple Voice Chat audio bridge are not included. A third-party server may also block bots or offline-mode clients. Only use servers where you are allowed to connect.
