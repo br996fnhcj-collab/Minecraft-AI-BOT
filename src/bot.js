@@ -14,6 +14,7 @@ function startBot(config) {
 
   let wanderTimer = null;
   const owner = (config.owner || "").trim().toLowerCase();
+  const authPassword = (config.authPassword || "").trim();
 
   function stopMovement() {
     if (wanderTimer) clearInterval(wanderTimer);
@@ -80,11 +81,36 @@ function startBot(config) {
     }
   }
 
-  bot.once("spawn", () => {
+  bot.on("spawn", () => {
     const mcData = minecraftData(bot.version);
     bot.pathfinder.setMovements(new Movements(bot, mcData));
     console.log("Connected as " + bot.username + " to " + config.host);
+    if (authPassword) {
+      setTimeout(() => {
+        if (bot.entity) bot.chat("/register " + authPassword + " " + authPassword);
+      }, 1500);
+    } else {
+      console.warn("AUTH_PASSWORD is not set; automatic server registration/login is disabled.");
+    }
     bot.chat("أنا جاهز. التحكم الصوتي ينتظر ربط جسر الصوت.");
+  });
+
+  let authLoginSent = false;
+  bot.on("message", jsonMsg => {
+    if (!authPassword || authLoginSent) return;
+    const text = String(jsonMsg?.toString?.() || "").toLowerCase();
+    const alreadyRegistered =
+      /already registered|already exists|already have an account|account already exists/.test(text) ||
+      /مسجل مسبقا|مسجل مسبقاً|مسجل بالفعل|لديك حساب|الحساب موجود/.test(text);
+    const loginPrompt =
+      /please login|please log in|use \/login|you need to login/.test(text) ||
+      /سجل الدخول|قم بتسجيل الدخول|اكتب \/login/.test(text);
+    if (alreadyRegistered || loginPrompt) {
+      authLoginSent = true;
+      setTimeout(() => {
+        if (bot.entity) bot.chat("/login " + authPassword);
+      }, 500);
+    }
   });
 
   bot.on("chat", (username, message) => {
@@ -96,6 +122,7 @@ function startBot(config) {
   bot.on("kicked", reason => console.error("Kicked:", reason));
   bot.on("error", error => console.error("Minecraft error:", error.message));
   bot.on("end", () => {
+    authLoginSent = false;
     stopMovement();
     console.log("Disconnected.");
   });
